@@ -40,9 +40,10 @@
     inset: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: safe center;
     align-items: center;
-    padding: 60px 80px;
+    padding: 48px 80px;
+    overflow-y: auto;
     opacity: 0;
     pointer-events: none;
     transform: translateY(30px);
@@ -177,12 +178,13 @@
     border: 1px solid var(--dark-border);
     border-radius: 16px;
     padding: 28px;
-    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    transition: border-color 0.4s ease, transform 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
   }
   .card:hover {
-    border-color: rgba(254,78,27,0.4);
-    transform: translateY(-4px);
-    box-shadow: 0 8px 30px rgba(254,78,27,0.1);
+    border-color: rgba(254,78,27,0.85);
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(254,78,27,0.28), 0 0 0 1px rgba(254,78,27,0.15) inset;
+    background: rgba(254,78,27,0.05);
   }
 
   .card-icon {
@@ -361,11 +363,13 @@
     border: 1px solid var(--dark-border);
     border-radius: 16px;
     flex: 1;
-    transition: border-color 0.3s, transform 0.3s;
+    transition: border-color 0.4s ease, transform 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
   }
   .result-item:hover {
-    border-color: rgba(254,78,27,0.4);
-    transform: translateY(-4px);
+    border-color: rgba(254,78,27,0.85);
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(254,78,27,0.28), 0 0 0 1px rgba(254,78,27,0.15) inset;
+    background: rgba(254,78,27,0.05);
   }
   .result-item .big-num {
     font-size: 48px;
@@ -802,53 +806,52 @@
     <div class="stagger" style="display:flex;flex-direction:column;align-items:center;">
       <div class="section-num">07 — CUSTOS</div>
       <h2 style="text-align:center;">Quanto custa por <span class="gradient-text">reunião</span>?</h2>
-      <p class="subtitle" style="margin-bottom:36px;">Estimativa de custo de tokens para uma reunião de ~30 min</p>
+      <p class="subtitle" style="margin-bottom:20px;">Estimativa de custo de tokens para uma reunião de ~30 min</p>
 
       <div class="card-grid cols-3" style="max-width:1000px;">
-        <div class="card" style="text-align:center;">
-          <div class="card-icon" style="background:rgba(254,78,27,0.12);margin:0 auto 16px;">🎙️</div>
-          <h3 style="font-size:15px;">Groq Whisper</h3>
-          <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">whisper-large-v3</p>
-          <div class="gradient-text" style="font-size:28px;font-weight:800;">~R$0,28</div>
-          <p style="font-size:11px;color:var(--gray);margin-top:4px;">por 30 min de áudio</p>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div class="card-icon" style="background:rgba(254,78,27,0.12);margin:0 auto 10px;">🎙️</div>
+          <h3 style="font-size:14px;">Groq Whisper</h3>
+          <p style="font-size:11px;color:var(--gray);margin-bottom:8px;">whisper-large-v3</p>
+          <div class="gradient-text" style="font-size:26px;font-weight:800;">~R$0,28</div>
+          <p style="font-size:10px;color:var(--gray);margin-top:2px;">por 30 min de áudio</p>
         </div>
-        <div class="card" style="text-align:center;">
-          <div class="card-icon" style="background:rgba(66,133,244,0.12);margin:0 auto 16px;">✨</div>
-          <h3 style="font-size:15px;">Gemini Flash</h3>
-          <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">sumarização</p>
-          <div class="gradient-text" style="font-size:28px;font-weight:800;">&lt;R$0,01</div>
-          <p style="font-size:11px;color:var(--gray);margin-top:4px;">gemini-2.0-flash</p>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div class="card-icon" style="background:rgba(66,133,244,0.12);margin:0 auto 10px;">✨</div>
+          <h3 style="font-size:14px;">Gemini Flash</h3>
+          <p style="font-size:11px;color:var(--gray);margin-bottom:8px;">sumarização</p>
+          <div class="gradient-text" style="font-size:26px;font-weight:800;">&lt;R$0,01</div>
+          <p style="font-size:10px;color:var(--gray);margin-top:2px;">gemini-2.0-flash</p>
         </div>
-        <div class="card" style="text-align:center;">
-          <div class="card-icon" style="background:rgba(156,39,176,0.12);margin:0 auto 16px;">💡</div>
-          <h3 style="font-size:15px;">Suggestion Agent</h3>
-          <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">edições via IA</p>
-          <div class="gradient-text" style="font-size:28px;font-weight:800;">&lt;R$0,01</div>
-          <p style="font-size:11px;color:var(--gray);margin-top:4px;">gemini-2.0-flash</p>
-        </div>
-      </div>
-
-      <div class="card-grid cols-2" style="max-width:660px;margin-top:20px;">
-        <div class="card" style="text-align:center;">
-          <div class="card-icon" style="background:rgba(0,150,136,0.12);margin:0 auto 16px;">🎯</div>
-          <h3 style="font-size:15px;">Talent Agent</h3>
-          <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">match candidato × vaga</p>
-          <div class="gradient-text" style="font-size:28px;font-weight:800;">&lt;R$0,01</div>
-          <p style="font-size:11px;color:var(--gray);margin-top:4px;">gemini-2.0-flash</p>
-        </div>
-        <div class="card" style="text-align:center;">
-          <div class="card-icon" style="background:rgba(76,175,80,0.12);margin:0 auto 16px;">📄</div>
-          <h3 style="font-size:15px;">Documento</h3>
-          <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">python-docx + PDF</p>
-          <div style="font-size:28px;font-weight:800;color:#4caf50;">R$0,00</div>
-          <p style="font-size:11px;color:var(--gray);margin-top:4px;">geração local</p>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div class="card-icon" style="background:rgba(156,39,176,0.12);margin:0 auto 10px;">💡</div>
+          <h3 style="font-size:14px;">Suggestion Agent</h3>
+          <p style="font-size:11px;color:var(--gray);margin-bottom:8px;">edições via IA</p>
+          <div class="gradient-text" style="font-size:26px;font-weight:800;">&lt;R$0,01</div>
+          <p style="font-size:10px;color:var(--gray);margin-top:2px;">gemini-2.0-flash</p>
         </div>
       </div>
 
-      <div style="margin-top:32px;padding:16px 28px;background:var(--dark-card);border:1px solid var(--dark-border);border-radius:12px;text-align:center;max-width:500px;">
-        <p style="font-size:13px;color:var(--gray);margin-bottom:4px;">Total estimado por reunião</p>
-        <span class="gradient-text" style="font-size:36px;font-weight:800;">~R$0,28</span>
-        <p style="font-size:11px;color:#555;margin-top:8px;">Whisper: US$ 0,111/hora (proporcional) · Câmbio USD/BRL 5,10 (08/04/2025)</p>
+      <div class="card-grid cols-3" style="max-width:1000px;margin-top:12px;">
+        <div class="card" style="text-align:center;padding:20px;">
+          <div class="card-icon" style="background:rgba(0,150,136,0.12);margin:0 auto 10px;">🎯</div>
+          <h3 style="font-size:14px;">Talent Agent</h3>
+          <p style="font-size:11px;color:var(--gray);margin-bottom:8px;">match candidato × vaga</p>
+          <div class="gradient-text" style="font-size:26px;font-weight:800;">&lt;R$0,01</div>
+          <p style="font-size:10px;color:var(--gray);margin-top:2px;">gemini-2.0-flash</p>
+        </div>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div class="card-icon" style="background:rgba(76,175,80,0.12);margin:0 auto 10px;">📄</div>
+          <h3 style="font-size:14px;">Documento</h3>
+          <p style="font-size:11px;color:var(--gray);margin-bottom:8px;">python-docx + PDF</p>
+          <div style="font-size:26px;font-weight:800;color:#4caf50;">R$0,00</div>
+          <p style="font-size:10px;color:var(--gray);margin-top:2px;">geração local</p>
+        </div>
+        <div class="card" style="text-align:center;padding:20px;border-color:rgba(254,78,27,0.3);display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <p style="font-size:11px;color:var(--gray);margin-bottom:6px;">Total por reunião</p>
+          <div class="gradient-text" style="font-size:36px;font-weight:800;">~R$0,28</div>
+          <p style="font-size:10px;color:#555;margin-top:8px;">Whisper: US$0,111/hora · USD/BRL 5,10</p>
+        </div>
       </div>
     </div>
   </div>
@@ -901,10 +904,7 @@
       <p class="subtitle" style="margin-bottom:8px;">IA multi-agente para reuniões inteligentes</p>
       <p style="font-size:14px;color:#555;margin-bottom:36px;">IEBT Innovation · Cognit AI</p>
 
-      <div style="display:flex;gap:32px;margin-bottom:36px;">
-        <div style="text-align:center;">          
-        </div>    
-      <p style="font-size:20px;font-weight:600;">Obrigado!</p>      
+      <p style="font-size:20px;font-weight:600;">Obrigado!</p>
     </div>
   </div>
 
