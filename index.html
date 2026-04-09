@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CognitMeet — Apresentação</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --orange: #FE4E1B;
+    --orange-light: #FF7A50;
+    --dark: #0a0a0a;
+    --dark-card: #141414;
+    --dark-border: #252525;
+    --gray: #a1a1aa;
+    --white: #fafafa;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ─── SLIDE ENGINE ─── */
+  .deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 80px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  /* ─── SLIDE COUNTER ─── */
+  .counter {
+    position: fixed;
+    bottom: 24px;
+    right: 32px;
+    font-size: 13px;
+    color: var(--gray);
+    z-index: 100;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── NAV HINT ─── */
+  .nav-hint {
+    position: fixed;
+    bottom: 24px;
+    left: 32px;
+    font-size: 12px;
+    color: #555;
+    z-index: 100;
+  }
+
+  /* ─── COMMON ─── */
+  .gradient-text {
+    background: linear-gradient(135deg, var(--orange), var(--orange-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    border: 1px solid var(--dark-border);
+    background: var(--dark-card);
+    color: var(--gray);
+    margin-bottom: 16px;
+  }
+
+  h1 { font-size: 56px; font-weight: 800; line-height: 1.1; }
+  h2 { font-size: 42px; font-weight: 700; line-height: 1.2; margin-bottom: 12px; }
+  h3 { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+  .subtitle { font-size: 20px; color: var(--gray); font-weight: 400; margin-top: 12px; max-width: 700px; text-align: center; line-height: 1.6; }
+
+  /* ─── STAGGER ANIMATION ─── */
+  .stagger > * {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .slide.active .stagger > *:nth-child(1) { transition-delay: 0.1s; opacity: 1; transform: translateY(0); }
+  .slide.active .stagger > *:nth-child(2) { transition-delay: 0.2s; opacity: 1; transform: translateY(0); }
+  .slide.active .stagger > *:nth-child(3) { transition-delay: 0.3s; opacity: 1; transform: translateY(0); }
+  .slide.active .stagger > *:nth-child(4) { transition-delay: 0.4s; opacity: 1; transform: translateY(0); }
+  .slide.active .stagger > *:nth-child(5) { transition-delay: 0.5s; opacity: 1; transform: translateY(0); }
+  .slide.active .stagger > *:nth-child(6) { transition-delay: 0.6s; opacity: 1; transform: translateY(0); }
+  .slide.active .stagger > *:nth-child(7) { transition-delay: 0.7s; opacity: 1; transform: translateY(0); }
+  .slide.active .stagger > *:nth-child(8) { transition-delay: 0.8s; opacity: 1; transform: translateY(0); }
+  .slide.active .stagger > *:nth-child(9) { transition-delay: 0.9s; opacity: 1; transform: translateY(0); }
+
+  /* ─── COVER ─── */
+  .cover-logo {
+    width: 100px;
+    height: 100px;
+    border-radius: 24px;
+    object-fit: contain;
+    margin-bottom: 32px;
+    box-shadow: 0 0 60px rgba(254,78,27,0.3);
+  }
+
+  .cover-title span { display: block; }
+
+  .cover-badge {
+    margin-top: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 30px;
+    border: 1px solid rgba(254,78,27,0.3);
+    background: rgba(254,78,27,0.08);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--orange-light);
+  }
+
+  .cover-badge img {
+    height: 18px;
+    filter: brightness(0) invert(1);
+  }
+
+  /* ─── GRID CARDS ─── */
+  .card-grid {
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    max-width: 1100px;
+  }
+  .card-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .card-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card-grid.cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .card {
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  }
+  .card:hover {
+    border-color: rgba(254,78,27,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(254,78,27,0.1);
+  }
+
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    font-size: 22px;
+  }
+
+  .card h3 { font-size: 18px; margin-bottom: 8px; }
+  .card p { font-size: 14px; color: var(--gray); line-height: 1.6; }
+
+  /* ─── TECH GRID ─── */
+  .tech-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 16px;
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 16px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .tech-item:hover {
+    border-color: rgba(254,78,27,0.4);
+    transform: translateY(-4px);
+  }
+  .tech-item img {
+    height: 42px;
+    width: 42px;
+    object-fit: contain;
+  }
+  .tech-item span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray);
+    text-align: center;
+  }
+
+  /* ─── PIPELINE ─── */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+    max-width: 1100px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .pipe-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 24px;
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 16px;
+    min-width: 160px;
+    text-align: center;
+    position: relative;
+  }
+
+  .pipe-step .step-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+
+  .pipe-step h4 { font-size: 14px; font-weight: 600; }
+  .pipe-step p { font-size: 12px; color: var(--gray); line-height: 1.4; }
+
+  .pipe-arrow {
+    font-size: 24px;
+    color: var(--orange);
+    margin: 0 8px;
+    animation: pulse-arrow 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-arrow {
+    0%, 100% { opacity: 0.4; transform: translateX(0); }
+    50% { opacity: 1; transform: translateX(4px); }
+  }
+
+  /* ─── ADK SLIDE ─── */
+  .adk-hero {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    max-width: 1000px;
+    width: 100%;
+  }
+
+  .adk-hero img {
+    width: 220px;
+    border-radius: 20px;
+    box-shadow: 0 0 40px rgba(254,78,27,0.15);
+  }
+
+  .adk-features {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+  }
+
+  .adk-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 12px;
+    transition: border-color 0.3s;
+  }
+  .adk-feature:hover { border-color: rgba(254,78,27,0.4); }
+
+  .adk-feature .feat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(254,78,27,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  .adk-feature h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .adk-feature p { font-size: 13px; color: var(--gray); line-height: 1.5; }
+
+  /* ─── CODE SNIPPET ─── */
+  .code-block {
+    background: #0d0d0d;
+    border: 1px solid var(--dark-border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 750px;
+    width: 100%;
+    overflow-x: auto;
+    color: #e0e0e0;
+  }
+  .code-block .kw { color: #c678dd; }
+  .code-block .fn { color: #61afef; }
+  .code-block .str { color: #98c379; }
+  .code-block .cm { color: #5c6370; font-style: italic; }
+  .code-block .op { color: var(--orange); }
+
+  /* ─── RESULTS ─── */
+  .results-row {
+    display: flex;
+    gap: 28px;
+    max-width: 900px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .result-item {
+    text-align: center;
+    padding: 28px;
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 16px;
+    flex: 1;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .result-item:hover {
+    border-color: rgba(254,78,27,0.4);
+    transform: translateY(-4px);
+  }
+  .result-item .big-num {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .result-item p { font-size: 14px; color: var(--gray); }
+
+  /* ─── CLOSING ─── */
+  .closing-links {
+    display: flex;
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .closing-links a {
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--orange), var(--orange-light));
+    color: white;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(254,78,27,0.3); }
+  .btn-outline {
+    border: 1px solid var(--dark-border);
+    color: var(--gray);
+    background: transparent;
+  }
+  .btn-outline:hover { border-color: var(--orange); color: var(--white); }
+
+  /* ─── BG GLOW ─── */
+  .bg-glow {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(150px);
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-glow-1 { top: -200px; right: -200px; background: var(--orange); }
+  .bg-glow-2 { bottom: -200px; left: -200px; background: #6366f1; }
+
+  /* ─── SLIDE HEADER ─── */
+  .slide-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  /* Section marker */
+  .section-num {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  /* ─── ORBIT LAYOUT ─── */
+  .converge-stage {
+    position: relative;
+    width: 520px;
+    height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .orbit-icon {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.3s;
+  }
+  .orbit-icon:hover {
+    border-color: rgba(254,78,27,0.4);
+    box-shadow: 0 0 20px rgba(254,78,27,0.1);
+  }
+
+  .orbit-icon img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
+
+  .orbit-icon .orbit-label {
+    position: absolute;
+    bottom: -22px;
+    font-size: 10px;
+    color: var(--gray);
+    white-space: nowrap;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  /* OBS icon fix */
+  .orbit-icon:nth-child(6) img {
+    background: #fff;
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  /* Hexagon positions around center, radius ~110px */
+  .orbit-icon:nth-child(1) { top: 50%; left: 50%; margin-top: -132px; margin-left: -28px; }
+  .orbit-icon:nth-child(2) { top: 50%; left: 50%; margin-top: -65px;  margin-left: 88px; }
+  .orbit-icon:nth-child(3) { top: 50%; left: 50%; margin-top: 40px;   margin-left: 88px; }
+  .orbit-icon:nth-child(4) { top: 50%; left: 50%; margin-top: 80px;   margin-left: -28px; }
+  .orbit-icon:nth-child(5) { top: 50%; left: 50%; margin-top: 40px;   margin-left: -144px; }
+  .orbit-icon:nth-child(6) { top: 50%; left: 50%; margin-top: -65px;  margin-left: -144px; }
+
+  /* Appear staggered when slide is active */
+  .slide.active .orbit-icon {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .slide.active .orbit-icon:nth-child(1) { transition-delay: 0.3s; }
+  .slide.active .orbit-icon:nth-child(2) { transition-delay: 0.45s; }
+  .slide.active .orbit-icon:nth-child(3) { transition-delay: 0.6s; }
+  .slide.active .orbit-icon:nth-child(4) { transition-delay: 0.75s; }
+  .slide.active .orbit-icon:nth-child(5) { transition-delay: 0.9s; }
+  .slide.active .orbit-icon:nth-child(6) { transition-delay: 1.05s; }
+  .slide.active .orbit-icon .orbit-label { opacity: 1; transition-delay: 1.3s; }
+
+  /* Center logo — always visible, big */
+  .converge-center {
+    position: relative;
+    z-index: 5;
+    width: 140px;
+    height: 140px;
+    border-radius: 32px;
+    object-fit: contain;
+    opacity: 0;
+    transform: scale(0.3);
+    transition: opacity 0.6s ease 0.1s, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s,
+                filter 0.6s ease 0.1s;
+    filter: drop-shadow(0 0 0px transparent);
+  }
+
+  .slide.active .converge-center {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 50px rgba(254,78,27,0.5));
+  }
+
+  /* Tagline */
+  .converge-tagline {
+    position: absolute;
+    bottom: -10px;
+    font-size: 18px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease 1.4s, transform 0.5s ease 1.4s;
+    text-align: center;
+  }
+
+  .slide.active .converge-tagline {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Orbit ring (decorative, slow spin) */
+  .orbit-ring {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border: 1px dashed rgba(254,78,27,0.15);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.6s ease 0.8s;
+    z-index: 1;
+  }
+
+  .slide.active .orbit-ring {
+    opacity: 1;
+    animation: spin-slow 30s linear infinite;
+  }
+
+  @keyframes spin-slow {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow bg-glow-1"></div>
+<div class="bg-glow bg-glow-2"></div>
+<div class="progress" id="progress"></div>
+<div class="counter" id="counter"></div>
+<div class="nav-hint">← → ou clique para navegar</div>
+
+<div class="deck" id="deck">
+
+  <!-- ══════════ SLIDE 1 — COVER ══════════ -->
+  <div class="slide active" data-slide="0">
+    <div class="stagger" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+      <img src="cognit-logo.png" alt="Cognit" class="cover-logo">
+      <h1 class="cover-title">
+        <span>Cognit<span class="gradient-text">Meet</span></span>
+      </h1>
+      <p class="subtitle">Reuniões inteligentes com IA multi-agente.<br>Transcreva, resuma e gere documentos automaticamente.</p>
+      <div class="cover-badge">
+        <span>⚡</span>
+        Powered by Google ADK + Groq Whisper
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 1 — A DOR ══════════ -->
+  <div class="slide" data-slide="1">
+    <div class="stagger" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+      <div class="section-num">01 — A DOR</div>
+      <h2>O recrutamento perde <span class="gradient-text">tempo e qualidade</span></h2>
+      <p class="subtitle" style="margin-bottom:40px;">O time de RH faz dezenas de entrevistas por semana. Hoje, cada uma gera retrabalho.</p>
+      <div class="card-grid cols-3 stagger">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:36px;margin-bottom:12px;">📝</div>
+          <h3>Reports manuais</h3>
+          <p>Cada entrevista vira um documento feito à mão, sem padrão e sujeito a esquecimentos</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:36px;margin-bottom:12px;">❓</div>
+          <h3>Perguntas sem guia</h3>
+          <p>O entrevistador não tem roteiro baseado na vaga — perguntas genéricas reduzem a assertividade</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:36px;margin-bottom:12px;">🔄</div>
+          <h3>Informação dispersa</h3>
+          <p>Dados do candidato ficam espalhados entre Meet, planilhas, e-mails e memória do recrutador</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 2 — O GANHO ══════════ -->
+  <div class="slide" data-slide="2">
+    <div class="stagger" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+      <div class="section-num">02 — O GANHO</div>
+      <h2>O que muda com o <span class="gradient-text">CognitMeet</span></h2>
+      <p class="subtitle" style="margin-bottom:40px;">Três capacidades que transformam o processo de recrutamento</p>
+      <div class="card-grid cols-3 stagger" style="max-width:1100px;">
+        <div class="card" style="text-align:center;padding:32px 24px;">
+          <div style="font-size:44px;margin-bottom:16px;">🧠</div>
+          <h3 style="font-size:20px;">Sumarização automática</h3>
+          <p style="margin-top:12px;">A entrevista é transcrita e resumida pela IA — tópicos, análises e impressões extraídas automaticamente</p>
+        </div>
+        <div class="card" style="text-align:center;padding:32px 24px;">
+          <div style="font-size:44px;margin-bottom:16px;">📄</div>
+          <h3 style="font-size:20px;">Report padronizado</h3>
+          <p style="margin-top:12px;">Documento DOCX e PDF gerado no padrão IEBT — pronto para compartilhar com gestores e stakeholders</p>
+        </div>
+        <div class="card" style="text-align:center;padding:32px 24px;">
+          <div style="font-size:44px;margin-bottom:16px;">🎯</div>
+          <h3 style="font-size:20px;">Perguntas inteligentes</h3>
+          <p style="margin-top:12px;">A IA lê a descrição da vaga e sugere perguntas sob medida, aumentando a assertividade do recrutamento</p>
+        </div>
+      </div>     
+    </div>
+  </div>
+  <!-- ══════════ SLIDE 3 — CONVERGÊNCIA ══════════ -->
+  <div class="slide" data-slide="3" id="slide-solution">
+    <div class="stagger" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+      <div class="section-num">03 — UMA PLATAFORMA</div>
+      <h2>Tudo converge no <span class="gradient-text">CognitMeet</span></h2>
+      <p class="subtitle" style="margin-bottom:12px;">Suas ferramentas do dia a dia, unificadas por IA</p>
+    </div>
+
+    <div class="converge-stage" id="convergeStage">
+      <div class="orbit-icon">
+        <img src="Google_Calendar_icon_(2020).svg.png" alt="Google Calendar">
+        <span class="orbit-label">Calendar</span>
+      </div>
+      <div class="orbit-icon">
+        <img src="quickin logo.png" alt="Quickin">
+        <span class="orbit-label">Quickin</span>
+      </div>
+      <div class="orbit-icon">
+        <img src="Microsoft_Office_Word_(2025–present).svg.png" alt="Word">
+        <span class="orbit-label">Word</span>
+      </div>
+      <div class="orbit-icon">
+        <img src="Microsoft_Office_Excel_(2019–2025).svg.png" alt="Excel">
+        <span class="orbit-label">Excel</span>
+      </div>
+      <div class="orbit-icon">
+        <img src="Calendly logo.png" alt="Calendly">
+        <span class="orbit-label">Calendly</span>
+      </div>
+      <div class="orbit-icon">
+        <img src="OBS_Studio_Logo.png" alt="OBS">
+        <span class="orbit-label">Gravação</span>
+      </div>
+
+      <div class="orbit-ring"></div>
+      <img src="cognit-logo.png" alt="CognitMeet" class="converge-center">
+
+      <div class="converge-tagline">
+        Uma plataforma. <span class="gradient-text">Todas as ferramentas.</span>
+      </div>
+    </div>
+  </div>
+  <!-- ══════════ SLIDE 4 — COMO FUNCIONA ══════════ -->
+  <div class="slide" data-slide="4">
+    <div class="stagger" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="section-num">04 — COMO FUNCIONA</div>
+      <h2 style="text-align:center;">Da entrevista ao <span class="gradient-text">documento final</span></h2>
+      <p class="subtitle" style="margin-bottom:40px;">Tudo acontece automaticamente, sem sair do Google Meet</p>
+
+      <div class="pipeline stagger">
+        <div class="pipe-step" style="border-color:rgba(254,78,27,0.35);">
+          <div class="step-icon" style="background:rgba(254,78,27,0.15);">💡</div>
+          <h4>Preparação</h4>
+          <p>IA sugere perguntas<br>baseadas na vaga</p>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <div class="step-icon" style="background:rgba(254,78,27,0.12);">🎤</div>
+          <h4>Entrevista</h4>
+          <p>Gravação automática<br>via Google Meet</p>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <div class="step-icon" style="background:rgba(59,130,246,0.12);">🎙️</div>
+          <h4>Transcrição</h4>
+          <p>Áudio convertido<br>em texto completo</p>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <div class="step-icon" style="background:rgba(168,85,247,0.12);">🧠</div>
+          <h4>Resumo</h4>
+          <p>IA extrai tópicos,<br>decisões e ações</p>
+        </div>
+      </div>
+
+      <div class="pipeline stagger" style="margin-top:20px;">
+        <div class="pipe-step">
+          <div class="step-icon" style="background:rgba(34,197,94,0.12);">🎯</div>
+          <h4>Match de vagas</h4>
+          <p>Candidato cruzado<br>com vagas abertas</p>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step">
+          <div class="step-icon" style="background:rgba(99,102,241,0.12);">📄</div>
+          <h4>Documento</h4>
+          <p>Report DOCX + PDF<br>no padrão IEBT</p>
+        </div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" style="border-color:rgba(254,78,27,0.35);">
+          <div class="step-icon" style="background:rgba(254,78,27,0.15);">✏️</div>
+          <h4>Revisão</h4>
+          <p>Edição assistida<br>por IA antes de enviar</p>
+        </div>
+      </div>
+
+      <p style="margin-top:24px;font-size:13px;color:#555;">Da preparação da entrevista ao relatório final — tudo em um único fluxo</p>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 5 — O QUE ENTREGA ══════════ -->
+  <div class="slide" data-slide="5">
+    <div class="stagger" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="section-num">05 — O QUE ENTREGA</div>
+      <h2 style="text-align:center;">O que você <span class="gradient-text">recebe</span></h2>
+      <p class="subtitle" style="margin-bottom:36px;">Cada entrevista gera automaticamente 4 entregas</p>
+
+      <div class="results-row stagger">
+        <div class="result-item">
+          <div style="font-size:36px;margin-bottom:8px;">📝</div>
+          <h3>Transcrição completa</h3>
+          <p>Tudo que foi dito na entrevista, em texto, revisado e limpo de informações desconexas</p>
+        </div>
+        <div class="result-item">
+          <div style="font-size:36px;margin-bottom:8px;">🧠</div>
+          <h3>Resumo inteligente</h3>
+          <p>Tópicos, decisões, impressões e pontos-chave extraídos pela IA</p>
+        </div>
+        <div class="result-item">
+          <div style="font-size:36px;margin-bottom:8px;">📄</div>
+          <h3>Report pronto</h3>
+          <p>Documento Word e PDF no padrão IEBT, pronto para compartilhar</p>
+        </div>
+        <div class="result-item">
+          <div style="font-size:36px;margin-bottom:8px;">🎯</div>
+          <h3>Match com vagas</h3>
+          <p>Candidato cruzado com vagas abertas e sugestão de melhor fit</p>
+        </div>
+      </div>      
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 6 — DEMO ══════════ -->
+  <div class="slide" data-slide="6">
+    <div class="stagger" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+      <div style="width:120px;height:120px;border-radius:32px;background:linear-gradient(135deg,var(--orange),var(--orange-light));display:flex;align-items:center;justify-content:center;margin-bottom:36px;box-shadow:0 0 60px rgba(254,78,27,0.3);font-size:56px;">
+        🚀
+      </div>
+      <h2 style="font-size:48px;">Vamos ver <span class="gradient-text">na prática</span></h2>
+      <p class="subtitle" style="margin-bottom:36px;">Demonstração ao vivo do fluxo completo:<br>da preparação da entrevista ao relatório final</p>
+      <div style="display:flex;gap:24px;">
+        <div style="padding:12px 24px;background:var(--dark-card);border:1px solid var(--dark-border);border-radius:12px;font-size:14px;color:var(--gray);">
+          1. Perguntas geradas pela IA
+        </div>
+        <div style="padding:12px 24px;background:var(--dark-card);border:1px solid var(--dark-border);border-radius:12px;font-size:14px;color:var(--gray);">
+          2. Gravação e transcrição
+        </div>
+        <div style="padding:12px 24px;background:var(--dark-card);border:1px solid var(--dark-border);border-radius:12px;font-size:14px;color:var(--gray);">
+          3. Report gerado
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 7 — CUSTOS ══════════ -->
+  <div class="slide" data-slide="7">
+    <div class="stagger" style="display:flex;flex-direction:column;align-items:center;">
+      <div class="section-num">07 — CUSTOS</div>
+      <h2 style="text-align:center;">Quanto custa por <span class="gradient-text">reunião</span>?</h2>
+      <p class="subtitle" style="margin-bottom:36px;">Estimativa de custo de tokens para uma reunião de ~30 min</p>
+
+      <div class="card-grid cols-3" style="max-width:1000px;">
+        <div class="card" style="text-align:center;">
+          <div class="card-icon" style="background:rgba(254,78,27,0.12);margin:0 auto 16px;">🎙️</div>
+          <h3 style="font-size:15px;">Groq Whisper</h3>
+          <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">whisper-large-v3</p>
+          <div class="gradient-text" style="font-size:28px;font-weight:800;">~R$0,28</div>
+          <p style="font-size:11px;color:var(--gray);margin-top:4px;">por 30 min de áudio</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="card-icon" style="background:rgba(66,133,244,0.12);margin:0 auto 16px;">✨</div>
+          <h3 style="font-size:15px;">Gemini Flash</h3>
+          <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">sumarização</p>
+          <div class="gradient-text" style="font-size:28px;font-weight:800;">&lt;R$0,01</div>
+          <p style="font-size:11px;color:var(--gray);margin-top:4px;">gemini-2.0-flash</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="card-icon" style="background:rgba(156,39,176,0.12);margin:0 auto 16px;">💡</div>
+          <h3 style="font-size:15px;">Suggestion Agent</h3>
+          <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">edições via IA</p>
+          <div class="gradient-text" style="font-size:28px;font-weight:800;">&lt;R$0,01</div>
+          <p style="font-size:11px;color:var(--gray);margin-top:4px;">gemini-2.0-flash</p>
+        </div>
+      </div>
+
+      <div class="card-grid cols-2" style="max-width:660px;margin-top:20px;">
+        <div class="card" style="text-align:center;">
+          <div class="card-icon" style="background:rgba(0,150,136,0.12);margin:0 auto 16px;">🎯</div>
+          <h3 style="font-size:15px;">Talent Agent</h3>
+          <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">match candidato × vaga</p>
+          <div class="gradient-text" style="font-size:28px;font-weight:800;">&lt;R$0,01</div>
+          <p style="font-size:11px;color:var(--gray);margin-top:4px;">gemini-2.0-flash</p>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="card-icon" style="background:rgba(76,175,80,0.12);margin:0 auto 16px;">📄</div>
+          <h3 style="font-size:15px;">Documento</h3>
+          <p style="font-size:12px;color:var(--gray);margin-bottom:12px;">python-docx + PDF</p>
+          <div style="font-size:28px;font-weight:800;color:#4caf50;">R$0,00</div>
+          <p style="font-size:11px;color:var(--gray);margin-top:4px;">geração local</p>
+        </div>
+      </div>
+
+      <div style="margin-top:32px;padding:16px 28px;background:var(--dark-card);border:1px solid var(--dark-border);border-radius:12px;text-align:center;max-width:500px;">
+        <p style="font-size:13px;color:var(--gray);margin-bottom:4px;">Total estimado por reunião</p>
+        <span class="gradient-text" style="font-size:36px;font-weight:800;">~R$0,28</span>
+        <p style="font-size:11px;color:#555;margin-top:8px;">Whisper: US$ 0,111/hora (proporcional) · Câmbio USD/BRL 5,10 (08/04/2025)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 8 — SIMULAÇÃO IEBT ══════════ -->
+  <div class="slide" data-slide="8">
+    <div class="stagger" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+      <div class="section-num">08 — E SE O IEBT JÁ USASSE?</div>
+      <h2>Simulação com <span class="gradient-text">dados reais</span> de 2025</h2>
+      <p class="subtitle" style="margin-bottom:36px;">Baseado nos calendários de 5 colaboradores do IEBT (reuniões de até 30 min)</p>
+
+      <div class="card-grid cols-3 stagger" style="max-width:900px;">
+        <div class="card" style="text-align:center;padding:28px 20px;">
+          <div class="gradient-text" style="font-size:48px;font-weight:800;line-height:1;">3.275</div>
+          <p style="font-size:15px;margin-top:8px;color:var(--white);font-weight:600;">reuniões no ano</p>
+          <p style="font-size:12px;color:var(--gray);margin-top:4px;">~273 por mês</p>
+        </div>
+        <div class="card" style="text-align:center;padding:28px 20px;">
+          <div class="gradient-text" style="font-size:48px;font-weight:800;line-height:1;">1.426h</div>
+          <p style="font-size:15px;margin-top:8px;color:var(--white);font-weight:600;">horas de reunião</p>
+          <p style="font-size:12px;color:var(--gray);margin-top:4px;">média de 26 min cada</p>
+        </div>
+        <div class="card" style="text-align:center;padding:28px 20px;">
+          <div style="font-size:48px;font-weight:800;line-height:1;color:#4caf50;">R$ 873</div>
+          <p style="font-size:15px;margin-top:8px;color:var(--white);font-weight:600;">custo total no ano</p>
+          <p style="font-size:12px;color:var(--gray);margin-top:4px;">~R$ 73/mês</p>
+        </div>
+      </div>
+
+      <div style="margin-top:28px;padding:20px 32px;background:var(--dark-card);border:1px solid rgba(254,78,27,0.3);border-radius:16px;max-width:700px;">
+        <p style="font-size:18px;font-weight:600;color:var(--white);margin-bottom:4px;">
+          ~R$ 0,27 por reunião (proporcional à duração real)
+        </p>
+        <p style="font-size:13px;color:var(--gray);">
+          Transcrição + resumo + report padronizado + sugestão de perguntas — tudo sem intervenção manual
+        </p>
+      </div>
+
+      <p style="margin-top:20px;font-size:11px;color:#555;max-width:600px;line-height:1.5;">
+        * Filtradas apenas reuniões de até 30 minutos (perfil de entrevista). Foram contabilizadas <strong style="color:var(--gray);">todas</strong> nessa faixa, pois não é possível distinguir automaticamente quais são entrevistas.
+      </p>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 9 — FECHAMENTO ══════════ -->
+  <div class="slide" data-slide="9">
+    <div class="stagger" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+      <img src="cognit-logo.png" alt="Cognit" style="width:160px;border-radius:36px;margin-bottom:32px;box-shadow:0 0 100px rgba(254,78,27,0.4);filter:drop-shadow(0 0 60px rgba(254,78,27,0.3));">
+      <h1 style="font-size:52px;">Cognit<span class="gradient-text">Meet</span></h1>
+      <p class="subtitle" style="margin-bottom:8px;">IA multi-agente para reuniões inteligentes</p>
+      <p style="font-size:14px;color:#555;margin-bottom:36px;">IEBT Innovation · Cognit AI</p>
+
+      <div style="display:flex;gap:32px;margin-bottom:36px;">
+        <div style="text-align:center;">          
+        </div>    
+      <p style="font-size:20px;font-weight:600;">Obrigado!</p>      
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const progress = document.getElementById('progress');
+  const counter = document.getElementById('counter');
+  let current = 0;
+  const total = slides.length;
+
+  function goTo(n) {
+    if (n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    progress.style.width = ((current + 1) / total * 100) + '%';
+    counter.textContent = (current + 1) + ' / ' + total;
+  }
+
+  // Keyboard
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+    if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+    if (e.key === 'End') { e.preventDefault(); goTo(total - 1); }
+    if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  // Click navigation
+  document.addEventListener('click', e => {
+    const x = e.clientX / window.innerWidth;
+    if (x > 0.5) goTo(current + 1);
+    else goTo(current - 1);
+  });
+
+  // Touch swipe
+  let touchStart = 0;
+  document.addEventListener('touchstart', e => touchStart = e.touches[0].clientX);
+  document.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].clientX - touchStart;
+    if (Math.abs(diff) > 50) {
+      if (diff < 0) goTo(current + 1);
+      else goTo(current - 1);
+    }
+  });
+
+  // Init
+  goTo(0);
+</script>
+</body>
+</html>
